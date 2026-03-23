@@ -1,0 +1,48 @@
+import pandas as pd
+import numpy as np
+
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+data1 = pd.read_csv("studentperformancedataset1.csv")
+data2 = pd.read_csv("studentbackgrounddataset2.csv")
+
+# Merge datasets (if common column exists, like student_id)
+data = pd.merge(data1, data2, on="Student_ID")
+
+data.head()
+# Convert categorical data to numeric
+data = pd.get_dummies(data)
+
+# Check missing values
+data = data.fillna(0)
+# Assume target column is 'performance'
+# Change this based on your dataset
+
+# Create a 'performance' category based on 'FinalGrade'
+# You can adjust the bins and labels as per your domain knowledge
+bins = [0, 70, 85, 100] # Example bins for grades
+labels = ['Low', 'Medium', 'High'] # Corresponding performance levels
+data['performance'] = pd.cut(data['FinalGrade'], bins=bins, labels=labels, right=False)
+
+# Drop the 'performance' column from X and assign it to y
+# Also drop the original 'FinalGrade' column to prevent data leakage
+X = data.drop(["performance", "FinalGrade"], axis=1)
+y = data["performance"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+model = DecisionTreeClassifier(criterion="entropy")
+model.fit(X_train, y_train)
+print("Accuracy:", accuracy_score(y_test, y_pred))
+
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred))
+
+print("\nClassification Report:\n", classification_report(y_test, y_pred))
+from sklearn import tree
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(15,10))
+tree.plot_tree(model, filled=True)
+plt.show()
+print(data.columns)
